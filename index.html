@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Out × Todo List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="todo-style.css">
+</head>
+<body>
+<div class="container">
+
+  <!-- ================================================================
+       HEADER — greeting left + quick links right
+       ================================================================ -->
+  <header style="align-items:center;">
+    <div class="header-left">
+      <h1 id="greeting"></h1>
+      <div class="date" id="dateDisplay"></div>
+    </div>
+
+    <!-- Quick Links Bar -->
+    <div class="header-quick-links" id="quickLinksContainer">
+      <!-- Rendered by quicklinks.js -->
+    </div>
+  </header>
+
+  <!-- ================================================================
+       TO-DO LIST SECTION
+       ================================================================ -->
+  <section class="todo-section" id="todoSection">
+    <div class="todo-header">
+      <div class="todo-header-left">
+        <h2>Today's Tasks</h2>
+        <div class="todo-header-line"></div>
+      </div>
+      <div class="todo-header-actions">
+        <button class="todo-folder-btn" id="todoFolderBtn" title="View history (last 7 days)">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v8.25m19.5 0A2.25 2.25 0 0 1 19.5 16.5h-15a2.25 2.25 0 0 1-2.25-2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 16.91a2.25 2.25 0 0 1-1.07-1.916V14.25"/>
+          </svg>
+          Completed
+          <span class="todo-folder-badge" id="todoFolderBadge" style="display:none">0</span>
+        </button>
+        <button class="todo-add-btn" id="todoAddBtn" title="Add task (Ctrl+T)">+</button>
+      </div>
+    </div>
+
+    <div class="todo-tags-grid" id="todoTagsGrid">
+      <div style="width:100%;padding:20px 0;text-align:center;font-size:13px;color:var(--muted);font-style:italic;" id="todoEmptyHint">
+        Click <strong style="font-style:normal">+</strong> to add your first task today
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       TAB OUT DUPES BANNER
+       ================================================================ -->
+  <div class="tab-cleanup-banner" id="tabOutDupeBanner" style="display:none">
+    <div class="tab-cleanup-left">
+      <div class="tab-cleanup-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+        </svg>
+      </div>
+      <div class="tab-cleanup-text">
+        You have <strong id="tabOutDupeCount"></strong> Tab Out tabs open. Keep just this one?
+      </div>
+    </div>
+    <button class="tab-cleanup-btn" data-action="close-tabout-dupes">Close extras</button>
+  </div>
+
+  <!-- ================================================================
+       MAIN CONTENT — tab groups
+       ================================================================ -->
+  <div class="dashboard-columns" id="dashboardColumns">
+    <div class="active-section" id="openTabsSection" style="display:none">
+      <div class="section-header">
+        <h2 id="openTabsSectionTitle">Right now</h2>
+        <div class="section-line"></div>
+        <div class="section-count" id="openTabsSectionCount"></div>
+      </div>
+      <div class="missions" id="openTabsMissions"></div>
+    </div>
+
+    <div class="deferred-column" id="deferredColumn" style="display:none">
+      <div class="section-header">
+        <h2>Saved for later</h2>
+        <div class="section-line"></div>
+        <div class="section-count" id="deferredCount"></div>
+      </div>
+      <div class="deferred-list" id="deferredList"></div>
+      <div class="deferred-empty" id="deferredEmpty" style="display:none">Nothing saved. Living in the moment.</div>
+      <div class="deferred-archive" id="deferredArchive" style="display:none">
+        <button class="archive-toggle" id="archiveToggle">
+          <svg class="archive-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+          Archive <span class="archive-count" id="archiveCount"></span>
+        </button>
+        <div class="archive-body" id="archiveBody" style="display:none">
+          <input type="text" class="archive-search" id="archiveSearch" placeholder="Search archived tabs...">
+          <div class="archive-list" id="archiveList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       FOOTER
+       ================================================================ -->
+  <footer>
+    <div class="footer-stats">
+      <div class="stat">
+        <div class="stat-num" id="statTabs">—</div>
+        <div class="stat-label">Open tabs</div>
+      </div>
+    </div>
+    <div class="last-refresh">
+      <span style="color:var(--muted);font-size:11px;">
+        <a href="https://github.com/zarazhangrui/tab-out" target="_top" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px;">Tab Out</a>
+        by <a href="https://x.com/zarazhangrui" target="_top" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px;">Zara</a>, extended by Kay
+      </span>
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+  </svg>
+  <span id="toastText"></span>
+</div>
+
+<script src="config.local.js" onerror="/* no personal config */"></script>
+<script src="app.js"></script>
+<script src="todo.js"></script>
+<script src="quicklinks.js"></script>
+</body>
+</html>

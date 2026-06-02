@@ -1,0 +1,738 @@
+/* ============================================================
+   To-Do List + Quick Links — Morandi Palette
+   No ruled lines. Clean cards with two-line text support.
+   ============================================================ */
+
+:root {
+  --morandi-sage:           #8fa88b;
+  --morandi-sage-bg:        rgba(143,168,139,0.10);
+  --morandi-dusty-blue:     #829baf;
+  --morandi-dusty-blue-bg:  rgba(130,155,175,0.10);
+  --morandi-blush:          #c8a8a0;
+  --morandi-blush-bg:       rgba(200,168,160,0.10);
+  --morandi-ochre:          #bfaa7a;
+  --morandi-ochre-bg:       rgba(191,170,122,0.10);
+  --morandi-mauve:          #a897ab;
+  --morandi-mauve-bg:       rgba(168,151,171,0.10);
+  --morandi-clay:           #c09870;
+  --morandi-clay-bg:        rgba(192,152,112,0.10);
+  --morandi-slate:          #8899a8;
+  --morandi-slate-bg:       rgba(136,153,168,0.10);
+  --morandi-rose-gray:      #b59898;
+  --morandi-rose-gray-bg:   rgba(181,152,152,0.10);
+}
+
+/* ================================================================
+   HEADER OVERRIDE — allow quick links to sit beside greeting
+   (overrides style.css align-items: flex-start)
+   ================================================================ */
+header {
+  align-items: center !important;
+}
+
+/* ================================================================
+   QUICK LINKS BAR
+   ================================================================ */
+
+.header-quick-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+/* Wrapper div (holds anchor + delete btn) */
+.ql-item-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ql-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: background 0.15s;
+  text-decoration: none;
+  min-width: 54px;
+  max-width: 64px;
+  -webkit-user-drag: none;
+}
+
+.ql-item:hover {
+  background: rgba(154,145,138,0.10);
+}
+
+.ql-item-wrap.ql-dragging {
+  opacity: 0.45;
+}
+
+/* Icon circle */
+.ql-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--warm-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.ql-item:hover .ql-icon-wrap {
+  box-shadow: 0 2px 8px rgba(26,22,19,0.10);
+  border-color: rgba(154,145,138,0.40);
+}
+
+.ql-favicon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  border-radius: 2px;
+}
+
+.ql-icon-fallback {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--warm-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: -0.5px;
+}
+
+.ql-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 56px;
+  line-height: 1.2;
+}
+
+/* Inline rename input */
+.ql-rename-input {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  color: var(--ink);
+  text-align: center;
+  width: 56px;
+  border: none;
+  border-bottom: 1px solid var(--morandi-dusty-blue);
+  background: transparent;
+  outline: none;
+  padding: 0 2px;
+  line-height: 1.4;
+}
+
+/* Delete X badge — visible only when .show-delete */
+.ql-delete {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background 0.15s;
+  padding: 0;
+}
+
+.ql-item-wrap.show-delete .ql-delete {
+  display: flex;
+}
+
+.ql-delete:hover {
+  background: var(--accent-rose, #b35a5a);
+}
+
+/* Add button */
+.ql-add-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: background 0.15s;
+  min-width: 54px;
+  border: none;
+  background: transparent;
+}
+
+.ql-add-btn:hover { background: rgba(154,145,138,0.10); }
+
+.ql-add-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1.5px dashed var(--warm-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.ql-add-btn:hover .ql-add-icon {
+  border-color: var(--morandi-dusty-blue);
+  color: var(--morandi-dusty-blue);
+}
+
+.ql-add-lbl {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* ---- Add link modal ---- */
+.ql-modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,22,19,0.25);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+  animation: qlOverlayIn 0.15s ease;
+}
+
+@keyframes qlOverlayIn { from { opacity:0; } to { opacity:1; } }
+
+.ql-modal {
+  width: 330px;
+  background: var(--card-bg);
+  border: 1px solid var(--warm-gray);
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(26,22,19,0.14);
+  padding: 20px;
+  animation: qlModalIn 0.2s cubic-bezier(0.16,1,0.3,1);
+}
+
+@keyframes qlModalIn {
+  from { opacity:0; transform:translateY(-10px) scale(0.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.ql-modal-title {
+  font-family: 'Newsreader', serif;
+  font-size: 15px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.ql-modal-field { margin-bottom: 10px; }
+
+.ql-modal-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+}
+
+.ql-modal-input {
+  width: 100%;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  padding: 8px 11px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.ql-modal-input:focus { border-color: var(--morandi-dusty-blue); }
+.ql-modal-input::placeholder { color: var(--muted); }
+
+.ql-modal-actions {
+  display: flex; gap: 8px; justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.ql-modal-cancel {
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  padding: 7px 16px; border-radius: 5px;
+  border: 1px solid var(--warm-gray); background: transparent;
+  color: var(--muted); cursor: pointer; transition: all 0.15s;
+}
+.ql-modal-cancel:hover { color: var(--ink); border-color: var(--ink); }
+
+.ql-modal-confirm {
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  padding: 7px 16px; border-radius: 5px; border: none;
+  background: var(--morandi-dusty-blue); color: white;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.ql-modal-confirm:hover { opacity: 0.85; }
+.ql-modal-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+
+/* ================================================================
+   TO-DO SECTION
+   ================================================================ */
+
+.todo-section {
+  margin-bottom: 40px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--warm-gray);
+}
+
+.todo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.todo-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-header-left h2 {
+  font-family: 'Newsreader', serif;
+  font-weight: 400;
+  font-size: 18px;
+  font-style: italic;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.todo-header-line {
+  flex: 1;
+  height: 1px;
+  background: var(--warm-gray);
+}
+
+.todo-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 16px;
+  flex-shrink: 0;
+}
+
+.todo-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--warm-gray);
+  background: var(--card-bg);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.todo-add-btn:hover {
+  border-color: var(--morandi-dusty-blue);
+  color: var(--morandi-dusty-blue);
+  background: var(--morandi-dusty-blue-bg);
+}
+
+.todo-folder-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--warm-gray);
+  background: var(--card-bg);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.todo-folder-btn:hover {
+  border-color: var(--morandi-sage);
+  color: var(--morandi-sage);
+}
+
+.todo-folder-btn svg { width: 14px; height: 14px; }
+
+.todo-folder-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: var(--morandi-dusty-blue);
+  color: white;
+  font-size: 9px;
+  font-weight: 600;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+}
+
+/* ---- Tag grid ---- */
+.todo-tags-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 52px;
+}
+
+/* ---- Tag card — no ruled lines ---- */
+.todo-tag {
+  position: relative;
+  width: 185px;
+  min-height: 82px;
+  background: var(--card-bg);
+  border-radius: 6px;
+  border: 1px solid var(--warm-gray);
+  /* left padding accounts for the checkbox (13px) + gap */
+  padding: 12px 12px 28px 36px;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  animation: tagFadeIn 0.28s ease both;
+}
+
+@keyframes tagFadeIn {
+  from { opacity:0; transform:translateY(6px) scale(0.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.todo-tag:hover {
+  box-shadow: 0 3px 14px rgba(26,22,19,0.08);
+  transform: translateY(-1px);
+}
+
+/* Morandi color bar at top */
+.todo-tag::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: var(--tag-color, var(--warm-gray));
+}
+
+/* Checkbox — left-aligned */
+.todo-tag-check {
+  position: absolute;
+  left: 13px;
+  top: 16px;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--tag-color, var(--warm-gray));
+  border-radius: 3px;
+  cursor: pointer;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.todo-tag-check:hover {
+  background: var(--tag-color-bg, rgba(154,145,138,0.10));
+}
+
+.todo-tag-check:checked {
+  background: var(--tag-color, var(--warm-gray));
+  border-color: var(--tag-color, var(--warm-gray));
+}
+
+.todo-tag-check:checked::after {
+  content: '';
+  position: absolute;
+  top: 1px; left: 3px;
+  width: 4px; height: 7px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Textarea — clean, no lines, supports 2 lines naturally */
+.todo-tag-text {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.6;
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  resize: none;
+  min-height: 40px;
+  max-height: 80px;
+  cursor: text;
+  transition: color 0.2s;
+  overflow: hidden;
+  flex: 1;
+  word-break: break-word;
+}
+
+.todo-tag-text::placeholder {
+  color: rgba(154,145,138,0.55);
+}
+
+/* Completed state */
+.todo-tag.completed .todo-tag-text {
+  text-decoration: line-through;
+  color: var(--muted);
+  text-decoration-color: var(--tag-color, var(--muted));
+}
+
+/* Timestamp bottom-right */
+.todo-tag-time {
+  position: absolute;
+  bottom: 7px;
+  right: 9px;
+  font-size: 9.5px;
+  color: var(--muted);
+  opacity: 0.65;
+  font-family: 'DM Sans', sans-serif;
+  text-align: right;
+  line-height: 1.3;
+  pointer-events: none;
+  letter-spacing: 0.1px;
+}
+
+/* Delete button — visible only on hover */
+.todo-tag-delete {
+  position: absolute;
+  top: 7px; right: 7px;
+  width: 16px; height: 16px;
+  display: flex; align-items: center; justify-content: center;
+  border: none; background: none;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+  padding: 0; border-radius: 3px;
+}
+
+.todo-tag:hover .todo-tag-delete { opacity: 0.35; }
+.todo-tag-delete:hover { opacity: 1 !important; color: var(--accent-rose, #b35a5a); }
+.todo-tag-delete svg { width: 11px; height: 11px; }
+
+
+/* ================================================================
+   HISTORY MODAL (completed tasks)
+   ================================================================ */
+
+.todo-modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,22,19,0.35);
+  z-index: 200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 56px 32px 0 0;
+  backdrop-filter: blur(2px);
+  animation: overlayIn 0.2s ease;
+}
+
+@keyframes overlayIn { from { opacity:0; } to { opacity:1; } }
+
+.todo-modal {
+  width: 360px;
+  max-height: 70vh;
+  background: var(--card-bg);
+  border: 1px solid var(--warm-gray);
+  border-radius: 10px;
+  box-shadow: 0 8px 40px rgba(26,22,19,0.14);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  animation: modalSlideIn 0.25s cubic-bezier(0.16,1,0.3,1);
+}
+
+@keyframes modalSlideIn {
+  from { opacity:0; transform:translateY(-12px) scale(0.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.todo-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--warm-gray);
+}
+
+.todo-modal-title {
+  font-family: 'Newsreader', serif;
+  font-size: 16px; font-weight: 400; font-style: italic;
+  color: var(--ink);
+}
+
+.todo-modal-close {
+  background: none; border: none;
+  color: var(--muted); cursor: pointer;
+  padding: 4px; border-radius: 4px;
+  display: flex; align-items: center;
+  transition: color 0.15s;
+}
+.todo-modal-close:hover { color: var(--ink); }
+.todo-modal-close svg { width: 16px; height: 16px; }
+
+.todo-modal-body { flex: 1; overflow-y: auto; padding: 10px 0; }
+
+.todo-modal-day { padding: 0 20px 10px; }
+
+.todo-modal-day-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+  margin-bottom: 7px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--warm-gray);
+}
+
+.todo-modal-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: line-through;
+  line-height: 1.45;
+}
+
+.todo-modal-item-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.todo-modal-empty {
+  padding: 32px 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ================================================================
+   ADD TASK MODAL
+   ================================================================ */
+
+.todo-add-modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,22,19,0.20);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: overlayIn 0.15s ease;
+}
+
+.todo-add-modal {
+  width: 320px;
+  background: var(--card-bg);
+  border: 1px solid var(--warm-gray);
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(26,22,19,0.12);
+  padding: 20px;
+  animation: modalSlideIn 0.2s cubic-bezier(0.16,1,0.3,1);
+}
+
+.todo-add-modal-title {
+  font-family: 'Newsreader', serif;
+  font-size: 15px; font-weight: 400; font-style: italic;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+
+.todo-add-input {
+  width: 100%;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  padding: 10px 12px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  outline: none;
+  resize: none;
+  line-height: 1.5;
+  height: 72px;
+  transition: border-color 0.2s;
+}
+
+.todo-add-input:focus { border-color: var(--morandi-dusty-blue); }
+.todo-add-input::placeholder { color: var(--muted); }
+
+.todo-add-char-count {
+  font-size: 10px; color: var(--muted);
+  text-align: right; margin-top: 4px; margin-bottom: 12px;
+}
+.todo-add-char-count.over { color: var(--accent-rose, #b35a5a); }
+
+.todo-add-actions {
+  display: flex; gap: 8px; justify-content: flex-end;
+}
+
+.todo-add-cancel {
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  padding: 7px 16px; border-radius: 5px;
+  border: 1px solid var(--warm-gray); background: transparent;
+  color: var(--muted); cursor: pointer; transition: all 0.15s;
+}
+.todo-add-cancel:hover { color: var(--ink); border-color: var(--ink); }
+
+.todo-add-confirm {
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  padding: 7px 16px; border-radius: 5px; border: none;
+  background: var(--morandi-dusty-blue); color: white;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.todo-add-confirm:hover { opacity: 0.85; }
+.todo-add-confirm:disabled { opacity: 0.40; cursor: not-allowed; }
+
